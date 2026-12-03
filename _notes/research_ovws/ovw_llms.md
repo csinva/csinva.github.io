@@ -709,6 +709,8 @@ Editing is generally very similar to just adaptation/finetuning. One distinction
       - MEND: Fast model editing at scale ([mitchell...finn, manning, 2022](https://arxiv.org/abs/2110.11309))
         - a collection of small auxiliary editing networks that use a single desired input-output pair to edit a pre-trained model
         - MEND learns to transform the gradient obtained by standard fine-tuning, using a low-rank decomposition of the gradient
+- Sparks of Weight-Space Programming: LLMs can natively read & write neural network weights ([takehi, teoh, zhang, & khattab, 2026](https://rikiyat.github.io/blog/weight-space-programming/)) - LLM reads a network's raw weights, reasons about what each part computes (or should compute), and writes new values directly
+    - Interpretable weight-space programming builds transparent transformers and brain encoding models ([mehta, singh...gao, 2026](https://arxiv.org/abs/2611.18114)) - **iWSP**: weight-space programming with the added rule that every weight edit must be interpretable
 - REMEDI ([hernandez, li, & andreas, 2023](https://arxiv.org/abs/2304.00740.pdf)) and related activation engineering
     - get "edit vectors" by obtaining embeddings when passing attributes through LLM
     - perform edit by by adding linear transformation of edit vector to prompt embedding

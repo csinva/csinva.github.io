@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="480" viewBox="0 0 680 480" role="img">
+<title>Arithmetic coding: encoding vs decoding the message 2 1 0</title>
+<desc>Setup: vocabulary {0, 1, 2} with 0 as end-of-file, probabilities .2, .4, .4, message 2 1 0. Three stacked bars show the current interval [0,1), [.6,1), [.68,.84), each split .2/.4/.4. The encoder keeps the piece for each known symbol, ending at [.68,.712), then sends codeword 101100. The decoder reads 101100 as the point .6875 and at each bar outputs the piece containing it, recovering 2, 1, 0. Based on mathematicalmonk, Information Theory IC 5.2 and IC 5.10.</desc>
+<defs>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+.th{font-size:14px;font-weight:500;fill:#2C2C2A}
+.ts{font-size:12px;font-weight:400;fill:#5F5E5A}
+.box{fill:#F1EFE8;stroke:#888780}
+.c-gray rect{fill:#F1EFE8;stroke:#888780}
+.c-gray text{fill:#444441}
+.c-purple rect{fill:#EEEDFE;stroke:#534AB7}
+.c-purple text{fill:#3C3489}
+.c-teal rect{fill:#E1F5EE;stroke:#0F6E56}
+.c-teal text{fill:#085041}
+.leader{stroke:#888780;stroke-width:0.75;stroke-dasharray:4 3;fill:none}
+.arr{stroke:#5F5E5A;stroke-width:1.5;fill:none}
+.pt{stroke:#1D9E75;stroke-width:1.5}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="0" y="0" width="680" height="480" fill="#FFFFFF"/>
+<rect class="box" x="30" y="20" width="190" height="50" rx="4" stroke-width="0.5"/>
+<text class="th" x="125" y="36" text-anchor="middle" dominant-baseline="central">Vocabulary</text>
+<text class="ts" x="125" y="55" text-anchor="middle" dominant-baseline="central">{0, 1, 2}, with 0 = EOF</text>
+<rect class="box" x="245" y="20" width="190" height="50" rx="4" stroke-width="0.5"/>
+<text class="th" x="340" y="36" text-anchor="middle" dominant-baseline="central">Probabilities</text>
+<text class="ts" x="340" y="55" text-anchor="middle" dominant-baseline="central">p(0), p(1), p(2) = .2, .4, .4</text>
+<rect class="box" x="460" y="20" width="190" height="50" rx="4" stroke-width="0.5"/>
+<text class="th" x="555" y="36" text-anchor="middle" dominant-baseline="central">Message to encode</text>
+<text class="ts" x="555" y="55" text-anchor="middle" dominant-baseline="central">x₁ x₂ x₃ = 2 1 0</text>
+<text class="th" x="20" y="104">Encoder</text>
+<text class="th" x="340" y="104" text-anchor="middle">Current interval</text>
+<text class="th" x="510" y="104">Decoder</text>
+<text class="ts" x="340" y="128" text-anchor="middle">[0, 1)</text>
+<text class="ts" x="20" y="145" dominant-baseline="central">x₁ = 2</text>
+<text class="ts" x="20" y="163" dominant-baseline="central">keep [.6, 1)</text>
+<g class="c-gray"><rect x="190" y="136" width="60" height="36" stroke-width="0.5"/><text class="ts" x="220" y="154" text-anchor="middle" dominant-baseline="central">0</text></g>
+<g class="c-gray"><rect x="250" y="136" width="120" height="36" stroke-width="0.5"/><text class="ts" x="310" y="154" text-anchor="middle" dominant-baseline="central">1</text></g>
+<g class="c-purple"><rect x="370" y="136" width="120" height="36" stroke-width="0.5"/><text class="th" x="440" y="154" text-anchor="middle" dominant-baseline="central">2</text></g>
+<line class="pt" x1="396" y1="132" x2="396" y2="176"/>
+<text class="ts" x="510" y="145" dominant-baseline="central">.6875 ∈ [.6, 1)</text>
+<text class="ts" x="510" y="163" dominant-baseline="central">output 2</text>
+<line class="leader" x1="370" y1="172" x2="190" y2="216"/>
+<line class="leader" x1="490" y1="172" x2="490" y2="216"/>
+<text class="ts" x="340" y="208" text-anchor="middle">[.6, 1)</text>
+<text class="ts" x="20" y="225" dominant-baseline="central">x₂ = 1</text>
+<text class="ts" x="20" y="243" dominant-baseline="central">keep [.68, .84)</text>
+<g class="c-gray"><rect x="190" y="216" width="60" height="36" stroke-width="0.5"/><text class="ts" x="220" y="234" text-anchor="middle" dominant-baseline="central">0</text></g>
+<g class="c-purple"><rect x="250" y="216" width="120" height="36" stroke-width="0.5"/><text class="th" x="310" y="234" text-anchor="middle" dominant-baseline="central">1</text></g>
+<g class="c-gray"><rect x="370" y="216" width="120" height="36" stroke-width="0.5"/><text class="ts" x="430" y="234" text-anchor="middle" dominant-baseline="central">2</text></g>
+<line class="pt" x1="256" y1="212" x2="256" y2="256"/>
+<text class="ts" x="510" y="225" dominant-baseline="central">.6875 ∈ [.68, .84)</text>
+<text class="ts" x="510" y="243" dominant-baseline="central">output 1</text>
+<line class="leader" x1="250" y1="252" x2="190" y2="296"/>
+<line class="leader" x1="370" y1="252" x2="490" y2="296"/>
+<text class="ts" x="340" y="288" text-anchor="middle">[.68, .84)</text>
+<text class="ts" x="20" y="305" dominant-baseline="central">x₃ = 0 (EOF)</text>
+<text class="ts" x="20" y="323" dominant-baseline="central">keep [.68, .712)</text>
+<g class="c-purple"><rect x="190" y="296" width="60" height="36" stroke-width="0.5"/><text class="th" x="228" y="314" text-anchor="middle" dominant-baseline="central">0</text></g>
+<g class="c-gray"><rect x="250" y="296" width="120" height="36" stroke-width="0.5"/><text class="ts" x="310" y="314" text-anchor="middle" dominant-baseline="central">1</text></g>
+<g class="c-gray"><rect x="370" y="296" width="120" height="36" stroke-width="0.5"/><text class="ts" x="430" y="314" text-anchor="middle" dominant-baseline="central">2</text></g>
+<line class="pt" x1="204" y1="292" x2="204" y2="336"/>
+<text class="ts" x="510" y="305" dominant-baseline="central">.6875 ∈ [.68, .712)</text>
+<text class="ts" x="510" y="323" dominant-baseline="central">output 0 = EOF, stop</text>
+<text class="ts" x="20" y="377" dominant-baseline="central">dyadic interval inside</text>
+<text class="ts" x="20" y="395" dominant-baseline="central">[.68, .712) → bits</text>
+<line class="arr" x1="160" y1="386" x2="244" y2="386" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="250" y="366" width="180" height="40" rx="4" stroke-width="0.5"/><text class="th" x="340" y="386" text-anchor="middle" dominant-baseline="central">101100 = .6875</text></g>
+<line class="arr" x1="436" y1="386" x2="504" y2="386" marker-end="url(#arrow)"/>
+<text class="ts" x="510" y="377" dominant-baseline="central">read bits as a point,</text>
+<text class="ts" x="510" y="395" dominant-baseline="central">then go top to bottom</text>
+<text class="ts" x="340" y="438" text-anchor="middle">Each bar is split in proportion to p (symbols 0 / 1 / 2). Teal line = the point .6875.</text>
+<text class="ts" x="340" y="458" text-anchor="middle">Encoder: the symbol picks the piece. Decoder: the point picks the piece.</text>
+</svg>
