@@ -58,7 +58,7 @@ This note is on high-level stuff, the [📌 ovw_llms page](https://csinva.io/not
 
 ## text compression with llms
 
-Efficiently reading through logs is critical for auditing and monitoring agents, but these logs are massive! How can we shrink and audit them?
+Efficiently reading through logs is critical for auditing and monitoring agents, but these logs are massive (e.g. [petabytes](https://x.com/sama/status/2103567198690349362) in the HF incident)! How can we shrink and audit them?
 
 - 2 challenges
   - large text compression benchmark ([mahoney](https://www.mattmahoney.net/dc/text.html)) - leaderboard for enwik8 / enwik9 (first 100MB / 1GB of wikipedia)
