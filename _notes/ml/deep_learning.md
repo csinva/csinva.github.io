@@ -258,3 +258,52 @@ $$\text{RMS}(x) = \sqrt{\frac{1}{\color[RGB]{177,151,252}d} \sum_{i=1}^{\color[R
 $$\hat{x}_i = \frac{x_i}{\sqrt{\text{RMS}(x)^2 + \epsilon}} \quad y_i = \gamma_i \hat{x}_i$$
 
 where $\gamma \in \mathbb{R}^d$ is a learnable scale parameter. Note there is no <span style="color:#f783ac">shift parameter $\beta$</span>, and no <span style="color:#69db7c">mean subtraction</span>, making it cheaper to compute than LayerNorm
+
+## optimizers
+
+**SGD with momentum** - keep a running average of the gradients $g_t$ and step along it: $m_t = \mu m_{t-1} + g_t, \; \theta_t = \theta_{t-1} - \eta m_t$
+
+- every parameter shares one global learning rate $\eta$
+
+**Adam** ([kingma & ba 2014](https://arxiv.org/abs/1412.6980)) - give each <span style="color:#ffa94d">individual parameter</span> its own step size by dividing by a running estimate of its gradient magnitude:
+
+$$m_t = \beta_1 m_{t-1} + (1-\beta_1)\, g_t \quad \text{(1st moment = momentum)}$$
+
+$$v_t = \beta_2 v_{t-1} + (1-\beta_2)\, g_t^{\color[RGB]{255,169,77}2} \quad \text{(2nd moment, elementwise)}$$
+
+$$\hat m_t = \frac{m_t}{1-\beta_1^t}, \quad \hat v_t = \frac{v_t}{1-\beta_2^t} \quad \text{(bias correction, since } m_0 = v_0 = 0\text{)}$$
+
+$$\theta_t = \theta_{t-1} - \eta \left( \frac{\hat m_t}{\color[RGB]{255,169,77}\sqrt{\hat v_t} + \epsilon} \mathbin{\color[RGB]{247,131,172}+} {\color[RGB]{247,131,172}\lambda \theta_{t-1}} \right)$$
+
+- the <span style="color:#f783ac">pink term</span> is **AdamW** ([loshchilov & hutter 2017](https://arxiv.org/abs/1711.05101)) - weight decay is decoupled from the gradient (if you add $\lambda\theta$ to $g_t$ instead, it gets rescaled by $\sqrt{\hat v_t}$, so large-gradient weights are barely regularized)
+- typical LLM values: $\beta_1 = 0.9$, $\beta_2 = 0.95$, $\epsilon = 10^{-8}$, $\lambda = 0.1$
+- intuition: when a gradient's sign is consistent, $\hat m / \sqrt{\hat v} \approx \pm 1$, so every coordinate moves ~$\eta$ per step regardless of its gradient scale
+  - with $\beta_1 = \beta_2 = 0$, Adam reduces to signSGD
+  - geometrically ~ steepest descent under the $\ell_\infty$ norm: treats the parameters as a flat vector and ignores matrix structure
+- memory: 2 extra buffers ($m$, $v$) per parameter, often kept in fp32
+- the default optimizer for nearly all deep learning from ~2015 until Muon
+
+**Muon** ([jordan et al. 2024](https://kellerjordan.github.io/posts/muon/)) - MomentUm Orthogonalized by Newton-Schulz; treats each 2D weight matrix $W \in \mathbb{R}^{A \times B}$ as a <span style="color:#b197fc">linear map</span> rather than a bag of independent numbers:
+
+$$M_t = \mu M_{t-1} + G_t \quad \text{(momentum, usually nesterov)}$$
+
+$$O_t = \text{NS}_5(M_t) \approx {\color[RGB]{177,151,252}U V^\top} \quad \text{where } M_t = U \Sigma V^\top$$
+
+$$W_t = W_{t-1} - \eta \left( 0.2 \sqrt{\max(A,B)} \cdot O_t \mathbin{\color[RGB]{247,131,172}+} {\color[RGB]{247,131,172}\lambda W_{t-1}} \right)$$
+
+- orthogonalization keeps the update's singular vectors but sets all <span style="color:#b197fc">singular values to 1</span>
+  - gradients of transformer weight matrices are nearly low-rank (a few directions dominate), so orthogonalizing boosts rare-but-useful directions
+  - equivalently, steepest descent under the spectral norm ([bernstein & newhouse 2024](https://arxiv.org/abs/2409.20325)) - bounds how much the layer's input→output map can change per step
+- Newton-Schulz avoids an expensive SVD: normalize $X_0 = M / \|M\|_F$, then iterate 5 times $X \leftarrow aX + b(XX^\top)X + c(XX^\top)^2 X$ with $(a,b,c) = (3.4445, -4.7750, 2.0315)$
+  - only matmuls, so it's fast on GPUs and stable in bf16
+- used only for hidden 2D matrices (attention, MLP); embeddings, LM head, norm gains + biases still use AdamW
+- memory: 1 buffer per parameter (vs 2 for Adam)
+- Muon is Scalable for LLM Training ([liu et al. 2025](https://arxiv.org/abs/2502.16982)) - the Kimi team's recipe for scaling it up
+  - needed weight decay, plus rescaling the update to match AdamW's update RMS (the $0.2\sqrt{\max(A,B)}$ factor) → AdamW's lr / weight decay settings can be reused
+  - ~2x compute efficiency vs AdamW in compute-optimal scaling laws (matches AdamW with ~52% of the FLOPs)
+  - optimizer mismatch: models pretrained with AdamW gain little from Muon finetuning (and vice versa)
+- **MuonClip** (kimi k2, [2025](https://arxiv.org/abs/2507.20534)) - with Muon, attention logits blow up at scale → after each step, if a head's max attention logit exceeds a threshold $\tau$, rescale that head's $W_q, W_k$ (*qk-clip*)
+- used to pretrain Kimi K2, GLM-5, DeepSeek-V4
+- caveats
+  - Fantastic Pretraining Optimizers and Where to Find Them ([wen, hall, ma, liang 2025](https://arxiv.org/abs/2509.02046)) - AdamW baselines are often under-tuned; matrix-based optimizers (Muon, SOAP) still win, but the speedup shrinks as model scale grows
+  - harder to shard: orthogonalization needs the full matrix, so implementations use layer-wise distributed optimizers instead of elementwise sharding
