@@ -96,6 +96,7 @@ See related papers in the [📌 llm basics](https://csinva.io/notes/ai/llms.html
   - Nemotron-3-Embed ([blog post, 2026](https://huggingface.co/blog/nvidia/nemotron-3-embed-wins-rteb)) - 3 sizes: 8B (BF16), 1B (BF16), 1B (NVFP4), all available with very permissive `openmdw-1.1` license
     - 8B model is adapted from Ministral-3-8B-Instruct-2512 ([mistral, jan 2026](https://arxiv.org/abs/2601.08584))
     - 1B model is adapted in two stages, first post-training Ministral-3-3B-Instruct-2512, then distilling it to 2B and posttraining, then distilling it to 1B and posttraining
+    - Nemotron 3.5 Embed and Rerank ([babakhin...oldridge, 2026](https://arxiv.org/abs/2612.02850)) - keeps the text backbone fixed but adds an image encoder onto it
 - query inference-time expansions
   - query2doc expansion
     - HyDE ([gao…callan, 2022](https://arxiv.org/abs/2212.10496.pdf)) - at inference time, generate synthetic doc from query + instruction & find match for that doc
@@ -154,6 +155,7 @@ See related papers in the [📌 llm basics](https://csinva.io/notes/ai/llms.html
     - MetaEmbed ([meta, 2025](https://arxiv.org/abs/2509.18095)) - append a small set of learnable "meta tokens" and train so any prefix of them works as a multi-vector embedding → test-time scaling of retrieval quality vs cost (matryoshka over *number* of vectors)
     - storage is the pain point → training-free multi-vector compression via token pooling / anchor pruning (e.g. Structural Anchor Pruning ([2026](https://arxiv.org/abs/2601.20107))), or MUVERA-style fixed-dimensional encodings that let multi-vector sets use standard ANN
     - visual-token efficiency for single-vector models: Magic-MM-Embedding ([li…liu, 2026](https://arxiv.org/abs/2602.05275)) reduces visual tokens before pooling
+  - **OpenEmbed: A Family of Frontier Multimodal Embedding Models with Open Data, Code, and Weights  ([liu...xie, 2026](https://arxiv.org/abs/2612.02432))** - start from Qwen3.5 (which is natively multimodal) and provide open post-training to get quite strong results at sizes 0.8B, 2B, 4B, and 9B
 - reasoning-driven embeddings - let the MLLM think before emitting the vector
   - UME-R1 ([2025](https://arxiv.org/abs/2511.00405)) - generate a CoT then pool; RL-trained; big gains on compositional/instruction tasks but impractical to serve online
   - Embed-RL ([jiang…tang, 2026](https://arxiv.org/abs/2602.13823)) - Embedder-Reasoner RL loop where the embedder supervises the reasoner so CoT traces stay aligned with embedding tasks
@@ -485,6 +487,7 @@ See related papers in the [📌 llm basics](https://csinva.io/notes/ai/llms.html
 - Memex(RL): Scaling Long-Horizon LLM Agents via Indexed Experience Memory ([wang...wei, 2026](https://arxiv.org/abs/2603.04257))
 - Engram: Conditional Memory via Scalable Lookup: A New Axis of Sparsity for LLMs ([cheng...liang; deepseek, 2026](https://arxiv.org/abs/2601.07372))
     - STEM: Scaling Transformers with Embedding Modules ([sadhukhan...chen, 2026](https://arxiv.org/abs/2601.10639))
+    - Qwen4 uses 20B ngram table of external params
 - MeMo: Memory as a Model ([quek...solar-lezama, 2026](https://arxiv.org/abs/2605.15156)) - train a model to learn a corpus (replacing retrieval piece in RAG), and then use it along with a frozen LLM to retrieve knowledge
 - memorizing transformers ([wu...szegedy, 2022](https://arxiv.org/abs/2203.08913)) - knn-based learned indexing + retrieval at training time
   - at test time, you just need to index the entire context and the model will be able to use it

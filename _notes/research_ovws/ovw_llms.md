@@ -343,14 +343,37 @@ mixture of experts models have become popular because of the need for (1) fast s
 ## pruning / caching
 
 - SparseGPT: Massive LMs Can Be Accurately Pruned in One-Shot ([frantar & alistarh, 2023](https://arxiv.org/abs/2301.00774)) - prune GPT-style models to atleast 50% sparsity in one-shot, without any retraining, at minimal loss of accuracy
+
 - Cramming: Training a LM on a Single GPU in One Day ([geiping & goldstein, 2022](https://arxiv.org/abs/2212.14034)) - tricks for training BERT
+
 - The Unreasonable Ineffectiveness of the Deeper Layers ([gromov...roberts, 2025](https://arxiv.org/abs/2403.17887)) - use angle similarity to search for which consecutive layers to remove and find that can easily remove large numbers of deep layers
+
 - fast decoding
   - [KV caching](https://kipp.ly/transformer-inference-arithmetic/) + some other tricks - if repeatedly using the same tokens at the beginning of the context, can cache the KV vectors for those tokens
     - KV caching trades off speed with memory
     - FastGen: Model Tells You What to Discard: Adaptive KV Cache Compression for LLMs ([ge...gao, 2024](https://arxiv.org/abs/2310.01801)) - for each input prompt, run quick profiling to decide whether to evict things from the KV cache (e.g. attention heads that don't care about long context, or heads that attend only to punctuation)
+    
   - speculative decoding ([leviathan, kalma, & matias, 2022](https://arxiv.org/abs/2211.17192)) - decode multiple tokens in parallel with small model, potentially skipping steps for the large model
     - Speculative Speculative Decoding ([kumar, dao & may, 2026](https://arxiv.org/abs/2603.03251)) - while big model is verifying speculation, also generate more speculations with the small model (based on guessing what will be verified)
+    
+    - Medusa ([cai et al. 2024](https://arxiv.org/abs/2401.10774)) - K extra heads on last hidden state at pos t; head i predicts token t+1+i directly, in parallel
+      * each head = small FFN + vocab projection
+      * issue: heads don't see each other's guesses
+    
+    - multi-token prediction (MTP) ([gloeckle et al. 2024](https://arxiv.org/abs/2404.19737); [deepseek-v3, 2024](https://arxiv.org/abs/2412.19437)) - train small transformer block to predict several future tokens
+    
+    - EAGLE ([li et al. 2024](https://arxiv.org/abs/2401.15077)) - small autoregressive drafter (usually 1 transformer layer) over main model featurs
+      * EAGLE-2 ([li et al. 2024](https://arxiv.org/abs/2406.16858)) - dynamic draft tree, expands confident branches
+      * EAGLE-3 ([li et al. 2025](https://arxiv.org/abs/2503.01840)) - drops feature-prediction loss; fuses low/mid/high-layer hidden states → acc holds deeper; ~4–6 tok accepted runs on chat models
+    
+    - DFlash ([chen, liang, & liu, 2026](https://arxiv.org/abs/2602.06036)) - lightweight block-diffusion drafter, whole draft block in 1 fwd, conditioned on target hidden states (multiple layers)
+      |         | drafter                     | conditions on own drafts?  | extra passes / step | trained with                   |
+      | ------- | --------------------------- | -------------------------- | ------------------- | ------------------------------ |
+      | Medusa  | K parallel heads            | no                         | none (1 pass)       | frozen model (or jointly)      |
+      | MTP     | K small chained blocks      | yes                        | k small blocks      | usually jointly, in finetuning |
+      | EAGLE-3 | 1-layer AR transformer      | yes + multi-layer features | k × 1 layer         | frozen model                   |
+      | DFlash  | small block-diffusion model | within block               | ~1                  | frozen model                   |
+  
 - early exit - popular way to speed up inference
   - Multi-exit vision transformer for dynamic inference ([bakhtiarnia, a., zhang, q. and iosifidis, a., 2021](https://arxiv.org/abs/2106.15183))
     - early layers have large activation map so early exist classifier must be complex

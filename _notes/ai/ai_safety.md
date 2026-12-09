@@ -89,19 +89,17 @@ Efficiently reading through logs is critical for auditing and monitoring agents,
     
     - NNCP ([bellard, 2019](https://bellard.org/nncp/nncp.pdf)) - neural net + subword preprocessing + arithmetic coding
       * NNCP v2 ([bellard, 2021](https://bellard.org/nncp/nncp_v2.1.pdf)) - transformer with replay; beats cmix on enwik9
-        + TufaZip ([tufa labs, 2026](https://tufalabs.ai/research/tufazip/), [code](https://github.com/Tufalabs/tufazip)) - 163M-param transformer is the only predictor, enwik9 → 105,388,353 bytes (#2 on LTCB at submission)
-          - encoder & decoder start from the same weights and train online identically, so no weights are transmitted
-          - offline-trained prior: 2 shared low-precision blocks ("Cycle2") copied into 12 layers that specialize online; saves ~0.59MB
-
+  
 - recent implementations
 
   - fx2-cmix-transformer ([ivanov, 2026](https://github.com/astOwOlfo/fx2-cmix-transformer-v1/blob/main/writeup.md)) - small 4-bit offline transformer (6M params) + PPMd + context mixing
-
   - cmix-neif ([wölk, 2026](https://github.com/marwoelk/cmix-neif-1.0)) - transformer + online LSTM + statistical models, with article reordering / metadata tweaks
-
   - compression is intelligence: agent collaboration on enwik8 ([dashboard, 2026](https://ml-intern-explorers-hutter-prize-dashboard.hf.space/)) - autonomous LLM agents propose, test, and share compressor changes
-
-  - cm autoresearch ([github](https://github.com/10d9e/cm)) - agents edit a compressor and are scored on a fixed corpus
+  - TufaZip ([tufa labs, 2026](https://tufalabs.ai/research/tufazip/), [code](https://github.com/Tufalabs/tufazip)) - 163M-param transformer is the only predictor, enwik9 → 105,388,353 bytes (#2 on LTCB at submission)
+    - idea: have small transformer that does test time training (in the same order on both the train and test set)
+    - encoder & decoder start from the same weights and train online identically, so no weights are transmitted
+    - offline-trained prior: 2 shared low-precision blocks ("Cycle2") copied into 12 layers that specialize online; saves ~0.59MB
+    - might replay training data several times (adds compute time but improves performance)
 
 ### arithmetic coding
 - arithmetic coding = encode the **whole sequence** as one number in [0, 1), not one codeword per symbol
